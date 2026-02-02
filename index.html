@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pitix Crispy - V4 Alpha (Single File)</title>
+    <!-- External Resources -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@300;400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        nunito: ['Nunito', 'sans-serif'],
+                        fredoka: ['Fredoka', 'sans-serif']
+                    },
+                    colors: {
+                        primary: '#FF6B00',
+                        secondary: '#FFD166',
+                        dark: '#1A1A1A',
+                        light: '#F9F9F9'
+                    },
+                    boxShadow: {
+                        'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.15)',
+                        'pop': '0 4px 12px rgba(255, 107, 0, 0.2)'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Custom Styles -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto { content-visibility: auto; }
+            .glass {
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+                background: rgba(255, 255, 255, 0.8);
+                border: 1px solid rgba(255, 255, 255, 0.18);
+            }
+            .dark-glass {
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+                background: rgba(26, 26, 26, 0.8);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+            }
+            .ripple {
+                position: relative;
+                overflow: hidden;
+            }
+            .ripple:after {
+                content: "";
+                display: block;
+                position: absolute;
+                width: 100%;
+                height: 100%;
+                top: 0;
+                left: 0;
+                pointer-events: none;
+                background-image: radial-gradient(circle, #000 10%, transparent 10.01%);
+                background-repeat: no-repeat;
+                background-position: 50%;
+                transform: scale(10, 10);
+                opacity: 0;
+                transition: transform .5s, opacity 1s;
+            }
+            .ripple:active:after {
+                transform: scale(0, 0);
+                opacity: .3;
+                transition: 0s;
+            }
+            .floating {
+                animation: float 3s ease-in-out infinite;
+            }
+            @keyframes float {
+                0% { transform: translateY(0px); }
+                50% { transform: translateY(-15px); }
+                100% { transform: translateY(0px); }
+            }
+            .bounce-like {
+                animation: bounce 0.6s ease-in-out;
+            }
+            @keyframes bounce {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.3); }
+                100% { transform: scale(1); }
+            }
+            .typewriter {
+                overflow: hidden;
+                border-right: .15em solid #FF6B00;
+                white-space: nowrap;
+                margin: 0 auto;
+                letter-spacing: .15em;
+                animation: typing 3.5s steps(40, end), blink-caret .75s step-end infinite;
+            }
+            @keyframes typing {
+                from { width: 0 }
+                to { width: 100% }
+            }
+            @keyframes blink-caret {
+                from, to { border-color: transparent }
+                50% { border-color: #FF6B00; }
+            }
+            .scroll-reveal {
+                opacity: 0;
+                transform: translateY(20px);
+                transition: opacity 0.8s ease, transform 0.8s ease;
+            }
+            .scroll-reveal.active {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="font-nunito bg-light text-dark transition-colors duration-300">
+    <!-- Floating Background Elements -->
+    <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
+        <img src="https://cdn-icons-png.flaticon.com/512/2937/2937278.png" alt="Ayam" class="floating absolute top-20 left-10 w-16 opacity-5 rotate-12" style="animation-delay: 0s;">
+        <img src="https://cdn-icons-png.flaticon.com/512/183/183775.png" alt="Cabai" class="floating absolute top-40 right-10 w-12 opacity-5 -rotate-6" style="animation-delay: 0.5s;">
+        <img src="https://cdn-icons-png.flaticon.com/512/280/280767.png" alt="Garpu" class="floating absolute bottom-20 left-1/4 w-10 opacity-5 rotate-18" style="animation-delay: 1s;">
+        <img src="https://cdn-icons-png.flaticon.com/512/2937/2937278.png" alt="Ayam" class="floating absolute bottom-40 right-1/3 w-14 opacity-5 -rotate-12" style="animation-delay: 1.5s;">
+    </div>
+
+    <!-- Dark Mode Toggle -->
+    <button id="darkModeToggle" class="fixed top-4 right-4 z-50 p-2 rounded-full glass dark:dark-glass shadow-pop ripple">
+        <i class="fa fa-moon-o text-primary text-xl"></i>
+    </button>
+
+    <!-- Sidebar Cart -->
+    <div id="sidebarCart" class="fixed top-0 right-0 h-full w-full sm:w-96 bg-white dark:bg-dark shadow-lg transform translate-x-full transition-transform duration-300 z-50">
+        <div class="h-full flex flex-col">
+            <div class="p-4 glass dark:dark-glass flex justify-between items-center">
+                <h2 class="text-xl font-fredoka font-bold text-primary">Keranjang Belanja</h2>
+                <button id="closeCart" class="p-2 rounded-full ripple">
+                    <i class="fa fa-times text-xl"></i>
+                </button>
+            </div>
+            <div id="cartItems" class="flex-1 p-4 overflow-y-auto">
+                <div class="text-center py-12 text-gray-500 dark:text-gray-400">
+                    <i class="fa fa-shopping-cart text-4xl mb-3"></i>
+                    <p>Keranjang Anda kosong</p>
+                </div>
+            </div>
+            <div class="p-4 glass dark:dark-glass border-t border-gray-200 dark:border-gray-700">
+                <div class="flex justify-between mb-4 font-bold">
+                    <span>Total:</span>
+                    <span id="cartTotal">Rp 0</span>
+                </div>
+                <button id="checkoutBtn" class="w-full bg-primary text-white py-3 rounded-lg font-bold ripple flex items-center justify-center">
+                    <i class="fa fa-whatsapp mr-2"></i> Lanjutkan ke Pemesanan
+                </button>
+            </div>
+        </div>
+    </div>
+    <div id="cartOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden"></div>
+
+    <!-- Header & Navbar -->
+    <header id="navbar" class="fixed w-full z-40 transition-all duration-300">
+        <div class="glass dark:dark-glass py-3 px-4 shadow-glass">
+            <div class="container mx-auto flex justify-between items-center">
+                <a href="#" class="flex items-center">
+                    <img src="https://via.placeholder.com/40" alt="Pitix Crispy" class="w-10 h-10 rounded-full mr-2">
+                    <h1 class="text-2xl font-fredoka font-bold text-primary">Pitix Crispy</h1>
+                </a>
+                
+                <!-- Desktop Nav -->
+                <nav class="hidden md:flex items-center space-x-6">
+                    <a href="#home" class="font-medium hover:text-primary transition-colors">Beranda</a>
+                    <a href="#menu" class="font-medium hover:text-primary transition-colors">Menu</a>
+                    <a href="#testimonial" class="font-medium hover:text-primary transition-colors">Ulasan</a>
+                    <a href="#faq" class="font-medium hover:text-primary transition-colors">FAQ</a>
+                    <a href="#about" class="font-medium hover:text-primary transition-colors">Tentang Kami</a>
+                </nav>
+                
+                <!-- Floating Cart Button (Mobile) -->
+                <button id="openCartMobile" class="md:hidden p-3 rounded-full bg-primary text-white shadow-pop ripple relative">
+                    <i class="fa fa-shopping-cart text-xl"></i>
+                    <span id="cartBadge" class="absolute -top-1 -right-1 bg-secondary text-dark rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">0</span>
+                </button>
+                
+                <!-- Mobile Menu Toggle -->
+                <button id="mobileMenuToggle" class="md:hidden p-2 rounded-full ripple">
+                    <i class="fa fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Bottom Nav -->
+        <nav class="fixed bottom-0 left-0 right-0 md:hidden glass dark:dark-glass shadow-glass z-40">
+            <div class="flex justify-around items-center py-3">
+                <a href="#home" class="flex flex-col items-center text-xs text-gray-600 dark:text-gray-300 hover:text-primary transition-colors">
+                    <i class="fa fa-home text-lg"></i>
+                    <span>Beranda</span>
+                </a>
+                <a href="#menu" class="flex flex-col items-center text-xs text-gray-600 dark:text-gray-300 hover:text-primary transition-colors">
+                    <i class="fa fa-cutlery text-lg"></i>
+                    <span>Menu</span>
+                </a>
+                <button id="openCartBottom" class="flex flex-col items-center text-xs text-primary relative">
+                    <i class="fa fa-shopping-cart text-lg"></i>
+                    <span>Keranjang</span>
+                    <span id="cartBadgeBottom" class="absolute top-0 right-1/4 bg-secondary text-dark rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">0</span>
+                </button>
+                <a href="#testimonial" class="flex flex-col items-center text-xs text-gray-600 dark:text-gray-300 hover:text-primary transition-colors">
+                    <i class="fa fa-comments text-lg"></i>
+                    <span>Ulasan</span>
+                </a>
+                <a href="#about" class="flex flex-col items-center text-xs text-gray-600 dark:text-gray-300 hover:text-primary transition-colors">
+                    <i class="fa fa-info-circle text-lg"></i>
+                    <span>Tentang</span>
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobileMenu" class="fixed inset-0 bg-white dark:bg-dark z-40 transform translateY-full transition-transform duration-300 md:hidden">
+        <div class="p-4 flex justify-between items-center border-b border-gray-200 dark:border-gray-700">
+            <h2 class="text-xl font-fredoka font-bold text-primary">Menu Navigasi</h2>
+            <button id="closeMobileMenu" class="p-2 rounded-full ripple">
+                <i class="fa fa-times text-xl"></i>
+            </button>
+        </div>
+        <div class="p-6">
+            <nav class="flex flex-col space-y-4">
+                <a href="#home" class="py-2 px-4 font-medium hover:text-primary transition-colors">Beranda</a>
+                <a href="#menu" class="py-2 px-4 font-medium hover:text-primary transition-colors">Menu</a>
+                <a href="#testimonial" class="py-2 px-4 font-medium hover:text-primary transition-colors">Ulasan</a>
+                <a href="#faq" class="py-2 px-4 font-medium hover:text-primary transition-colors">FAQ</a>
+                <a href="#about" class="py-2 px-4 font-medium hover:text-primary transition-colors">Tentang Kami</a>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="pt-16 pb-16 md:pb-0">
+        <!-- Hero Section -->
+        <section id="home" class="relative min-h-[90vh] flex items-center">
+            <div class="absolute inset-0 z-0">
+                <div class="hero-slider overflow-hidden relative h-full">
+                    <div class="slider-items flex transition-transform duration-500">
+                        <div class="w-full h-full flex-shrink-0 bg-gradient-to-r from-primary/10 to-light">
+                            <div class="container mx-auto px-4 py-20 h-full flex flex-col md:flex-row items-center justify-between">
+                                <div class="md:w-1/2 mb-8 md:mb-0">
+                                    <h2 class="text-[clamp(2rem,5vw,3.5rem)] font-fredoka font-bold leading-tight mb-4">
+                                        Nikmati Ayam <span class="text-primary">Crispy</span><br>
+                                        <span class="typewriter inline-block text-[clamp(1.5rem,3vw,2.5rem)]">Renyah di Setiap Gigitan!</span>
+                                    </h2>
+                                    <p class="text-lg mb-6 text-gray-700 dark:text-gray-300">Pilihan terbaik untuk camilan atau makan utama dengan rasa yang khas dan kualitas terjamin.</p>
+                                    <div class="flex flex-wrap gap-4">
+                                        <a href="#menu" class="bg-primary text-white px-6 py-3 rounded-lg font-bold ripple flex items-center">
+                                            <i class="fa fa-cutlery mr-2"></i> Lihat Menu
+                                        </a>
+                                        <div class="bg-white dark:bg-dark shadow-pop rounded-lg p-3 flex items-center">
+                                            <div class="text-primary font-bold mr-2">FLASH SALE!</div>
+                                            <div id="flashSaleTimer" class="flex space-x-1">
+                                                <div class="bg-primary text-white w-8 h-8 rounded flex items-center justify-center font-bold">01</div>
+                                                <div class="text-primary font-bold">:</div>
+                                                <div class="bg-primary text-white w-8 h-8 rounded flex items-center justify-center font-bold">23</div>
+                                                <div class="text-primary font-bold">:</div>
+                                                <div class="bg-primary text-white w-8 h-8 rounded flex items-center justify-center font-bold">45</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="md:w-1/2 flex justify-center">
+                                    <img src="https://via.placeholder.com/500x500" alt="Ayam Crispy" class="w-full max-w-md rounded-lg shadow-pop floating">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="w-full h-full flex-shrink-0 bg-gradient-to-r from-secondary/10 to-light">
+                            <div class="container mx-auto px-4 py-20 h-full flex flex-col md:flex-row items-center justify-between">
+                                <div class="md:w-1/2 mb-8 md:mb-0">
+                                    <h2 class="text-[clamp(2rem,5vw,3.5rem)] font-fredoka font-bold leading-tight mb-4
+  
